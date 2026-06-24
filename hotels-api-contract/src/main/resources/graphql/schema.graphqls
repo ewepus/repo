@@ -78,7 +78,7 @@ type PageInfo {
 
 # Создание новой книги. Все обязательные поля совпадают с REST BookRequest.
 input CreateRoomInput {
-    authorId: ID!
+    clientId: ID!
     seqNumber: Int!
     price: Int!
     area: Int!
