@@ -16,8 +16,8 @@ public class RootController {
     public RepresentationModel<?> getRoot() {
         RepresentationModel<?> rootModel = new RepresentationModel<>();
         rootModel.add(
-                linkTo(methodOn(AuthorController.class).getAllAuthors(0, 20)).withRel("authors"),
-                linkTo(methodOn(BookController.class).getAllBooks(null, null, null, null, 0, 20)).withRel("books")
+                linkTo(methodOn(ClientController.class).getAllClients(0, 20)).withRel("clients"),
+                linkTo(methodOn(RoomController.class).getAllRooms(null, null, null, null, 0, 20)).withRel("rooms")
         );
         return rootModel;
     }

@@ -1,8 +1,8 @@
 package edu.rutmiit.demo.demorest.exception;
 
-import edu.rutmiit.demo.booksapicontract.dto.ErrorResponse;
-import edu.rutmiit.demo.booksapicontract.exception.IsbnAlreadyExistsException;
-import edu.rutmiit.demo.booksapicontract.exception.ResourceNotFoundException;
+import edu.rutmiit.demo.hotelsapicontract.dto.ErrorResponse;
+import edu.rutmiit.demo.hotelsapicontract.exception.ResourceNotFoundException;
+import edu.rutmiit.demo.hotelsapicontract.exception.SeqNumberAlreadyExistsException;
 import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -41,15 +41,15 @@ public class GlobalExceptionHandler {
                 ));
     }
 
-    @ExceptionHandler(IsbnAlreadyExistsException.class)
-    public ResponseEntity<ErrorResponse> handleIsbnConflict(IsbnAlreadyExistsException ex,
+    @ExceptionHandler(SeqNumberAlreadyExistsException.class)
+    public ResponseEntity<ErrorResponse> handleIsbnConflict(SeqNumberAlreadyExistsException ex,
                                                             HttpServletRequest req) {
         return ResponseEntity
                 .status(HttpStatus.CONFLICT)
                 .body(new ErrorResponse(
                         HttpStatus.CONFLICT.value(),
-                        BASE_PROBLEM_URI + "isbn-conflict",
-                        "Конфликт ISBN",
+                        BASE_PROBLEM_URI + "seqNumber-conflict",
+                        "Конфликт seqNumber",
                         ex.getMessage(),
                         req.getRequestURI(),
                         Instant.now(),

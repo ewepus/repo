@@ -2,8 +2,8 @@ package edu.rutmiit.demo.auditservice.listener;
 
 import edu.rutmiit.demo.auditservice.model.AuditEntry;
 import edu.rutmiit.demo.auditservice.storage.AuditStorage;
-import edu.rutmiit.demo.events.AuthorEvent;
-import edu.rutmiit.demo.events.BookEvent;
+import edu.rutmiit.demo.events.ClientEvent;
+import edu.rutmiit.demo.events.RoomEvent;
 import edu.rutmiit.demo.events.EventMetadata;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -17,11 +17,11 @@ import java.time.Instant;
 
 /**
  * Единый слушатель всех доменных событий из RabbitMQ.
- *
+ * <p>
  * Принимает «сырое» AMQP-сообщение (Message) и десериализует его вручную.
  * Это необходимо, потому что EventEnvelope<T> — generic тип, и Jackson
  * не может определить конкретный подтип T при автоматической десериализации.
- *
+ * <p>
  * Промышленная альтернатива:
  * - отдельные очереди для разных типов событий (не generic listener),
  * - Spring Cloud Stream с content-type routing,
@@ -42,7 +42,7 @@ public class AuditEventListener {
 
     /**
      * Принимает все события из очереди q.audit.events.
-     *
+     * <p>
      * Десериализация выполняется в два этапа:
      * 1. Парсим JSON в дерево узлов (JsonNode) — быстро и безопасно.
      * 2. Извлекаем metadata и определяем тип payload по полю eventType.
@@ -89,40 +89,40 @@ public class AuditEventListener {
 
     /**
      * Формирует человекочитаемое описание события для аудит-лога.
-     *
+     * <p>
      * Десериализует payload в конкретный тип на основе eventType,
      * затем формирует описание через pattern matching по sealed interface.
      */
     private String buildDescription(String eventType, JsonNode payloadNode) throws Exception {
         return switch (eventType) {
-            case "book.created" -> {
-                BookEvent.Created e = jsonMapper.treeToValue(payloadNode, BookEvent.Created.class);
-                yield String.format("Создана книга «%s» (ISBN: %s), автор: %s",
-                        e.title(), e.isbn(), e.authorFullName());
+            case "room.created" -> {
+                RoomEvent.Created e = jsonMapper.treeToValue(payloadNode, RoomEvent.Created.class);
+                yield String.format("Создана комната id=%d (номер: %s), постоялец: %s",
+                        e.roomId(), e.seqNumber(), e.clientFullName());
             }
-            case "book.updated" -> {
-                BookEvent.Updated e = jsonMapper.treeToValue(payloadNode, BookEvent.Updated.class);
-                yield String.format("Обновлена книга id=%d «%s»", e.bookId(), e.title());
+            case "room.updated" -> {
+                RoomEvent.Updated e = jsonMapper.treeToValue(payloadNode, RoomEvent.Updated.class);
+                yield String.format("Обновлена комната id=%d «%s»", e.roomId(), e.seqNumber());
             }
-            case "book.deleted" -> {
-                BookEvent.Deleted e = jsonMapper.treeToValue(payloadNode, BookEvent.Deleted.class);
-                yield String.format("Удалена книга id=%d «%s»", e.bookId(), e.title());
+            case "room.deleted" -> {
+                RoomEvent.Deleted e = jsonMapper.treeToValue(payloadNode, RoomEvent.Deleted.class);
+                yield String.format("Удалена комната id=%d «%s»", e.roomId(), e.seqNumber());
             }
             case "author.created" -> {
-                AuthorEvent.Created e = jsonMapper.treeToValue(payloadNode, AuthorEvent.Created.class);
-                yield String.format("Создан автор «%s» (национальность: %s)",
-                        e.fullName(), e.nationality());
+                ClientEvent.Created e = jsonMapper.treeToValue(payloadNode, ClientEvent.Created.class);
+                yield String.format("Создан клиент «%s» (почта: %s)",
+                        e.fullName(), e.email());
             }
             case "author.deleted" -> {
-                AuthorEvent.Deleted e = jsonMapper.treeToValue(payloadNode, AuthorEvent.Deleted.class);
-                yield String.format("Удалён автор «%s» (удалено книг: %d)",
-                        e.fullName(), e.deletedBooksCount());
+                ClientEvent.Deleted e = jsonMapper.treeToValue(payloadNode, ClientEvent.Deleted.class);
+                yield String.format("Удалён клиент «%s» (удалено комнат: %d)",
+                        e.fullName(), e.deletedRoomsCount());
             }
-            case "book.enriched" -> {
-                BookEvent.Enriched e = jsonMapper.treeToValue(payloadNode, BookEvent.Enriched.class);
-                yield String.format("Книга обогащена id=%d «%s» (время чтения: %dмин, сложность: %s, балл: %.1f, эпоха: %s)",
-                        e.bookId(), e.title(), e.estimatedReadingMinutes(),
-                        e.difficultyLevel(), e.recommendationScore(), e.eraClassification());
+            case "room.enriched" -> {
+                RoomEvent.Enriched e = jsonMapper.treeToValue(payloadNode, RoomEvent.Enriched.class);
+                yield String.format("Комната обогащена id=%d «%s» (время посещения: %dмин, балл: %.1f)",
+                        e.roomId(), e.seqNumber(), e.estimatedStayMinutes(),
+                        e.recommendationScore());
             }
             default -> "Неизвестное событие: " + eventType;
         };

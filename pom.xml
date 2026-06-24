@@ -34,9 +34,9 @@
 
     <modules>
         <!-- Контракты (библиотеки без main) — собираются первыми -->
-        <module>books-api-contract</module>
-        <module>books-events-contract</module>
-        <module>books-grpc-contract</module>
+        <module>hotels-api-contract</module>
+        <module>hotels-events-contract</module>
+        <module>hotels-grpc-contract</module>
 
         <!-- Сервисы — зависят от контрактов -->
         <module>demo-rest</module>

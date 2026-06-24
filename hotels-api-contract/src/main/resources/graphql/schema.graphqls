@@ -1,0 +1,152 @@
+# =============================================================================
+# GraphQL-контракт для Books API
+#
+# Эта схема описывает все доступные запросы (Query), мутации (Mutation) и типы.
+# По функциональности она полностью соответствует REST API: те же сущности,
+# те же операции (CRUD), те же фильтры и пагинация.
+#
+# Преимущество GraphQL — клиент сам выбирает, какие поля ему нужны.
+# Вложенные связи (Book → Author, Author → Books) разрешаются автоматически.
+# =============================================================================
+
+# Пользовательские скалярные типы для работы с датой и временем.
+# DGS преобразует их в java.time.LocalDateTime и java.time.LocalDate.
+scalar DateTime
+scalar Date
+
+# ---------------------------------------------------------------------------
+# Основные типы данных
+# ---------------------------------------------------------------------------
+
+# Автор книги — содержит биографическую информацию и список книг.
+type Client {
+    id: ID!
+    firstName: String!
+    lastName: String!
+    fullName: String!
+    email: String!
+    roomsCount: Int!
+
+    # Связь «один ко многим»: книги данного автора с пагинацией.
+    # Резолвер загружает книги только если клиент запросил это поле.
+    rooms(page: Int = 0, size: Int = 20): RoomConnection!
+}
+
+# Книга — основная сущность каталога.
+type Room {
+    id: ID!
+    seqNumber: Int!
+    price: Int!
+    area: Int!
+    createdAt: DateTime
+    updatedAt: DateTime
+
+    # Связь «многие к одному»: автор книги.
+    # Резолвер загружает автора только если клиент запросил это поле.
+    client: Client!
+}
+
+# ---------------------------------------------------------------------------
+# Типы для пагинации
+# ---------------------------------------------------------------------------
+
+# Постраничная коллекция книг.
+type RoomConnection {
+    content: [Room!]!
+    pageInfo: PageInfo!
+    totalElements: Int!
+}
+
+# Постраничная коллекция авторов.
+type ClientConnection {
+    content: [Client!]!
+    pageInfo: PageInfo!
+    totalElements: Int!
+}
+
+# Метаданные страницы — номер, размер, общее число страниц.
+type PageInfo {
+    pageNumber: Int!
+    pageSize: Int!
+    totalPages: Int!
+    last: Boolean!
+}
+
+# ---------------------------------------------------------------------------
+# Входные типы для мутаций
+# ---------------------------------------------------------------------------
+
+# Создание новой книги. Все обязательные поля совпадают с REST BookRequest.
+input CreateRoomInput {
+    authorId: ID!
+    seqNumber: Int!
+    price: Int!
+    area: Int!
+}
+
+# Полное обновление книги. Автора изменить нельзя (как и в REST PUT).
+input UpdateRoomInput {
+    seqNumber: Int!
+    price: Int!
+    area: Int!
+}
+
+# Создание или полное обновление автора.
+input CreateClientInput {
+    firstName: String!
+    lastName: String!
+    email: String!
+}
+
+# Полное обновление автора — все поля как при создании.
+input UpdateClientInput {
+    firstName: String!
+    lastName: String!
+    email: String!
+}
+
+# Фильтрация книг — аналог query-параметров в REST GET /api/books.
+input RoomFilter {
+    clientId: ID
+    seqNumber: Int
+    price: Int
+    area: Int
+}
+
+# ---------------------------------------------------------------------------
+# Корневые точки входа: запросы и мутации
+# ---------------------------------------------------------------------------
+
+type Query {
+    # Получить книгу по идентификатору. Возвращает null если не найдена.
+    room(id: ID!): Room
+
+    # Список книг с фильтрацией и пагинацией.
+    rooms(filter: RoomFilter, page: Int = 0, size: Int = 20): RoomConnection!
+
+    # Получить автора по идентификатору. Возвращает null если не найден.
+    client(id: ID!): Client
+
+    # Список авторов с пагинацией.
+    clients(page: Int = 0, size: Int = 20): ClientConnection!
+}
+
+type Mutation {
+    # Создать книгу. Автор с указанным authorId должен существовать.
+    createRoom(input: CreateRoomInput!): Room!
+
+    # Полностью обновить книгу. Автора изменить нельзя.
+    updateRoom(id: ID!, input: UpdateRoomInput!): Room!
+
+    # Удалить книгу. Возвращает true при успехе.
+    deleteRoom(id: ID!): Boolean!
+
+    # Создать автора.
+    createClient(input: CreateClientInput!): Client!
+
+    # Полностью обновить автора.
+    updateClient(id: ID!, input: UpdateClientInput!): Client!
+
+    # Удалить автора и все его книги (каскадно). Возвращает true при успехе.
+    deleteClient(id: ID!): Boolean!
+}

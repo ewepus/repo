@@ -1,6 +1,6 @@
 package edu.rutmiit.demo.grpcenrichment.config;
 
-import edu.rutmiit.demo.grpc.BookAnalyticsGrpc;
+import edu.rutmiit.demo.grpc.RoomAnalyticsGrpc;
 import io.grpc.ManagedChannel;
 import io.grpc.ManagedChannelBuilder;
 import org.slf4j.Logger;
@@ -17,12 +17,12 @@ import jakarta.annotation.PreDestroy;
  * - Управляет пулом TCP-соединений (HTTP/2 мультиплексирование)
  * - Поддерживает reconnect при обрыве
  * - Требует shutdown при завершении приложения (утечка ресурсов!)
- *
+ * <p>
  * BlockingStub — синхронный клиентский стаб. Аналог RestTemplate для REST.
  * - Вызов метода блокирует поток до получения ответа
  * - Подходит для простых unary RPC
  * - Для async используется BookAnalyticsGrpc.newFutureStub() или newStub()
- *
+ * <p>
  * usePlaintext() — отключает TLS (В проде обязательно TLS с сертификатами).
  * Для лабы упростили...
  */
@@ -41,7 +41,7 @@ public class GrpcClientConfig {
 
     /**
      * ManagedChannel — HTTP/2 соединение с gRPC-сервером.
-     *
+     * <p>
      * Один канал может обслуживать множество одновременных RPC-вызовов
      * благодаря мультиплексированию HTTP/2 (в отличие от HTTP/1.1,
      * где каждый запрос требует отдельного TCP-соединения).
@@ -59,14 +59,14 @@ public class GrpcClientConfig {
 
     /**
      * BlockingStub — синхронный клиент для вызова BookAnalytics.AnalyzeBook().
-     *
+     * <p>
      * Генерируется protoc из .proto файла. Типы аргументов и возвращаемых
      * значений строго соответствуют proto-определению — ошибка типов
      * обнаруживается при компиляции, а не в runtime.
      */
     @Bean
-    public BookAnalyticsGrpc.BookAnalyticsBlockingStub bookAnalyticsStub(ManagedChannel channel) {
-        return BookAnalyticsGrpc.newBlockingStub(channel);
+    public RoomAnalyticsGrpc.RoomAnalyticsBlockingStub roomAnalyticsStub(ManagedChannel channel) {
+        return RoomAnalyticsGrpc.newBlockingStub(channel);
     }
 
     /**

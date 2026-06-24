@@ -1,0 +1,48 @@
+// Контракт gRPC-сервиса аналитики книг
+//
+// Определяет сервис BookAnalytics с одним RPC-методом AnalyzeBook.
+// Из этого файла protoc + protoc-gen-grpc-java генерируют:
+// Классы сообщений - AnalyzeBookRequest, BookAnalysisResponse
+// Серверный базовый класс BookAnalyticsGrpc.BookAnalyticsImplBase
+// Клиентские стабы BookAnalyticsGrpc.BookAnalyticsBlockingStub
+
+syntax = "proto3";
+
+// Java-пакет для сгенерированных классов
+option java_package = "edu.rutmiit.demo.grpc";
+
+// Все сгенерированные классы будут в отдельных файлах (не во вложенных классах)
+option java_multiple_files = true;
+
+// Пакет proto (для именования в других .proto файлах при импорте)
+package roomanalytics;
+
+// Сервисы
+// Unary RPC - один запрос это один ответ (типа аналог REST GET/POST)
+service RoomAnalytics {
+
+  // Анализирует книгу и возвращает вычисленные метрики
+  rpc AnalyzeRoom (AnalyzeRoomRequest) returns (RoomAnalysisResponse);
+}
+
+// Сообщения
+// В proto3 все поля опциональны по умолчанию (zero-value = не задано).
+// Номера полей (1, 2, 3...) используются в бинарном формате —
+// они не должны меняться после релиза
+// чтобы не нарушить совместимость
+
+// Запрос на анализ книги — данные, необходимые для вычисления метрик.
+message AnalyzeRoomRequest {
+  int64 room_id = 1;  // ID книги в системе
+  int32 seqNumber = 2;  // Название книги
+  int32 price = 3;  // Жанр (Роман, Поэма, Пьеса...)
+  int32 area = 4;  // Год публикации
+  string client_name = 5;  // Имя автора (для контекста анализа)
+}
+
+// Ответ с результатами анализа — вычисленные метрики книги.
+message RoomAnalysisResponse {
+  int64  room_id = 1;  // ID книги (echo back)
+  int32  estimated_stay_minutes = 2;  // Оценка времени чтения (в минутах)
+  double recommendation_score = 3;  // Рекомендательный балл (0.0 — 10.0)
+}

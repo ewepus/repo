@@ -42,14 +42,14 @@
         <!-- gRPC-контракт — сгенерированные стабы из .proto -->
         <dependency>
             <groupId>edu.rutmiit.demo</groupId>
-            <artifactId>books-grpc-contract</artifactId>
+            <artifactId>hotels-grpc-contract</artifactId>
             <version>1.0</version>
         </dependency>
 
         <!-- Контракт доменных событий — BookEvent, EventEnvelope, RoutingKeys -->
         <dependency>
             <groupId>edu.rutmiit.demo</groupId>
-            <artifactId>books-events-contract</artifactId>
+            <artifactId>hotels-events-contract</artifactId>
             <version>1.0</version>
         </dependency>
 

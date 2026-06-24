@@ -1,8 +1,8 @@
 package edu.rutmiit.demo.demorest.graphql.exception;
 
 import com.netflix.graphql.types.errors.TypedGraphQLError;
-import edu.rutmiit.demo.booksapicontract.exception.IsbnAlreadyExistsException;
-import edu.rutmiit.demo.booksapicontract.exception.ResourceNotFoundException;
+import edu.rutmiit.demo.hotelsapicontract.exception.ResourceNotFoundException;
+import edu.rutmiit.demo.hotelsapicontract.exception.SeqNumberAlreadyExistsException;
 import graphql.execution.DataFetcherExceptionHandler;
 import graphql.execution.DataFetcherExceptionHandlerParameters;
 import graphql.execution.DataFetcherExceptionHandlerResult;
@@ -46,7 +46,7 @@ public class GraphQLExceptionHandler implements DataFetcherExceptionHandler {
         }
 
         // Конфликт ISBN — аналог HTTP 409
-        if (exception instanceof IsbnAlreadyExistsException) {
+        if (exception instanceof SeqNumberAlreadyExistsException) {
             var error = TypedGraphQLError.newConflictBuilder()
                     .message(exception.getMessage())
                     .path(handlerParameters.getPath())

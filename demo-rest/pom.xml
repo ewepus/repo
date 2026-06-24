@@ -84,7 +84,7 @@
 
         <dependency>
             <groupId>edu.rutmiit.demo</groupId>
-            <artifactId>books-api-contract</artifactId>
+            <artifactId>hotels-api-contract</artifactId>
             <version>1.0</version>
         </dependency>
        
@@ -114,7 +114,7 @@
         <!-- Контракт доменных событий — общий между publisher и consumer -->
         <dependency>
             <groupId>edu.rutmiit.demo</groupId>
-            <artifactId>books-events-contract</artifactId>
+            <artifactId>hotels-events-contract</artifactId>
             <version>1.0</version>
         </dependency>
 

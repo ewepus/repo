@@ -8,8 +8,8 @@
         <outputRelativeToContentRoot value="true" />
         <module name="grpc-analytics-server" />
         <module name="audit-service" />
-        <module name="books-grpc-contract" />
-        <module name="books-events-contract" />
+        <module name="hotels-events-contract" />
+        <module name="hotels-grpc-contract" />
         <module name="grpc-enrichment-client" />
         <module name="demo-rest" />
         <module name="notification-service" />
@@ -20,19 +20,20 @@
         <outputRelativeToContentRoot value="true" />
         <processorPath useClasspath="false">
           <entry name="$MAVEN_REPOSITORY$/org/projectlombok/lombok/unknown/lombok-unknown.jar" />
+          <entry name="$MAVEN_REPOSITORY$/org/projectlombok/lombok/unknown/lombok-unknown.jar" />
         </processorPath>
-        <module name="books-api-contract" />
+        <module name="hotels-api-contract" />
       </profile>
     </annotationProcessing>
   </component>
   <component name="JavacSettings">
     <option name="ADDITIONAL_OPTIONS_OVERRIDE">
       <module name="audit-service" options="-parameters" />
-      <module name="books-api-contract" options="-parameters" />
-      <module name="books-grpc-contract" options="-parameters" />
       <module name="demo-rest" options="-parameters" />
       <module name="grpc-analytics-server" options="-parameters" />
       <module name="grpc-enrichment-client" options="-parameters" />
+      <module name="hotels-api-contract" options="-parameters" />
+      <module name="hotels-grpc-contract" options="-parameters" />
       <module name="notification-service" options="-parameters" />
     </option>
   </component>

@@ -16,11 +16,11 @@ import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * Слушатель всех доменных событий из RabbitMQ.
- *
+ * <p>
  * Получает события из очереди q.notifications.all (binding "#"),
  * формирует человекочитаемое JSON-уведомление и рассылает
  * всем подключённым WebSocket-клиентам через NotificationWebSocketHandler.
- *
+ * <p>
  * Дедупликация — по eventId (на случай повторной доставки RabbitMQ).
  */
 @Component
@@ -31,7 +31,9 @@ public class EventNotificationListener {
     private final NotificationWebSocketHandler webSocketHandler;
     private final JsonMapper jsonMapper;
 
-    /** Набор обработанных eventId для дедупликации. */
+    /**
+     * Набор обработанных eventId для дедупликации.
+     */
     private final Set<String> processedEventIds = ConcurrentHashMap.newKeySet();
 
     public EventNotificationListener(NotificationWebSocketHandler webSocketHandler,
@@ -95,13 +97,13 @@ public class EventNotificationListener {
 
     private String buildTitle(String eventType) {
         return switch (eventType) {
-            case "book.created"   -> "Новая книга";
-            case "book.updated"   -> "Книга обновлена";
-            case "book.deleted"   -> "Книга удалена";
-            case "book.enriched"  -> "Аналитика книги";
-            case "author.created" -> "Новый автор";
-            case "author.deleted" -> "Автор удалён";
-            default               -> "Событие: " + eventType;
+            case "room.created" -> "Новая комната";
+            case "room.updated" -> "Комната обновлена";
+            case "room.deleted" -> "Комната удалена";
+            case "room.enriched" -> "Аналитика комнаты";
+            case "client.created" -> "Новый клиент";
+            case "client.deleted" -> "Клиент удалён";
+            default -> "Событие: " + eventType;
         };
     }
 
@@ -110,34 +112,34 @@ public class EventNotificationListener {
     private String buildDescription(String eventType, JsonNode payload) {
         try {
             return switch (eventType) {
-                case "book.created" -> {
-                    BookEvent.Created e = jsonMapper.treeToValue(payload, BookEvent.Created.class);
-                    yield "Создана книга «%s» (ISBN: %s), автор: %s".formatted(
-                            e.title(), e.isbn(), e.authorFullName());
+                case "room.created" -> {
+                    RoomEvent.Created e = jsonMapper.treeToValue(payload, RoomEvent.Created.class);
+                    yield "Создана комната id=%d (номер: %s), клиент: %s".formatted(
+                            e.roomId(), e.seqNumber(), e.clientFullName());
                 }
-                case "book.updated" -> {
-                    BookEvent.Updated e = jsonMapper.treeToValue(payload, BookEvent.Updated.class);
-                    yield "Обновлена книга id=%d «%s»".formatted(e.bookId(), e.title());
+                case "room.updated" -> {
+                    RoomEvent.Updated e = jsonMapper.treeToValue(payload, RoomEvent.Updated.class);
+                    yield "Обновлена комната id=%d «%s»".formatted(e.roomId(), e.seqNumber());
                 }
-                case "book.deleted" -> {
-                    BookEvent.Deleted e = jsonMapper.treeToValue(payload, BookEvent.Deleted.class);
-                    yield "Удалена книга id=%d «%s»".formatted(e.bookId(), e.title());
+                case "room.deleted" -> {
+                    RoomEvent.Deleted e = jsonMapper.treeToValue(payload, RoomEvent.Deleted.class);
+                    yield "Удалена комната id=%d «%s»".formatted(e.roomId(), e.seqNumber());
                 }
-                case "book.enriched" -> {
-                    BookEvent.Enriched e = jsonMapper.treeToValue(payload, BookEvent.Enriched.class);
-                    yield "Книга «%s» — чтение: %dмин, сложность: %s, балл: %.1f, эпоха: %s".formatted(
-                            e.title(), e.estimatedReadingMinutes(),
-                            e.difficultyLevel(), e.recommendationScore(), e.eraClassification());
+                case "room.enriched" -> {
+                    RoomEvent.Enriched e = jsonMapper.treeToValue(payload, RoomEvent.Enriched.class);
+                    yield "Комната id=%d «%s» — посещение: %dмин, балл: %.1f".formatted(
+                            e.roomId(), e.seqNumber(), e.estimatedStayMinutes(),
+                            e.recommendationScore());
                 }
-                case "author.created" -> {
-                    AuthorEvent.Created e = jsonMapper.treeToValue(payload, AuthorEvent.Created.class);
-                    yield "Создан автор «%s» (национальность: %s)".formatted(
-                            e.fullName(), e.nationality());
+                case "client.created" -> {
+                    ClientEvent.Created e = jsonMapper.treeToValue(payload, ClientEvent.Created.class);
+                    yield "Создан клиент «%s» (почта: %s)".formatted(
+                            e.fullName(), e.email());
                 }
-                case "author.deleted" -> {
-                    AuthorEvent.Deleted e = jsonMapper.treeToValue(payload, AuthorEvent.Deleted.class);
-                    yield "Удалён автор «%s» (удалено книг: %d)".formatted(
-                            e.fullName(), e.deletedBooksCount());
+                case "client.deleted" -> {
+                    ClientEvent.Deleted e = jsonMapper.treeToValue(payload, ClientEvent.Deleted.class);
+                    yield "Удалён клиент «%s» (удалено комнат: %d)".formatted(
+                            e.fullName(), e.deletedRoomsCount());
                 }
                 default -> "Неизвестное событие: " + eventType;
             };
@@ -150,13 +152,13 @@ public class EventNotificationListener {
 
     private String resolveIcon(String eventType) {
         return switch (eventType) {
-            case "book.created"   -> "book-plus";
-            case "book.updated"   -> "book-edit";
-            case "book.deleted"   -> "book-remove";
-            case "book.enriched"  -> "analytics";
-            case "author.created" -> "user-plus";
-            case "author.deleted" -> "user-remove";
-            default               -> "bell";
+            case "room.created" -> "book-plus";
+            case "room.updated" -> "book-edit";
+            case "room.deleted" -> "book-remove";
+            case "room.enriched" -> "analytics";
+            case "client.created" -> "user-plus";
+            case "client.deleted" -> "user-remove";
+            default -> "bell";
         };
     }
 
@@ -164,9 +166,9 @@ public class EventNotificationListener {
 
     private String resolveLevel(String eventType) {
         return switch (eventType) {
-            case "book.deleted", "author.deleted" -> "warning";
-            case "book.enriched"                  -> "info";
-            default                               -> "success";
+            case "room.deleted", "client.deleted" -> "warning";
+            case "room.enriched" -> "info";
+            default -> "success";
         };
     }
 
@@ -184,5 +186,6 @@ public class EventNotificationListener {
             String source,
             String eventTimestamp,
             String receivedAt
-    ) {}
+    ) {
+    }
 }

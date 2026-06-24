@@ -47,7 +47,7 @@
         <!-- Контракт доменных событий -->
         <dependency>
             <groupId>edu.rutmiit.demo</groupId>
-            <artifactId>books-events-contract</artifactId>
+            <artifactId>hotels-events-contract</artifactId>
             <version>1.0</version>
         </dependency>
 

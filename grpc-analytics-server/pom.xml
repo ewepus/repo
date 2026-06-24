@@ -36,7 +36,7 @@
         <!-- gRPC-контракт — сгенерированные стабы из .proto -->
         <dependency>
             <groupId>edu.rutmiit.demo</groupId>
-            <artifactId>books-grpc-contract</artifactId>
+            <artifactId>hotels-grpc-contract</artifactId>
             <version>1.0</version>
         </dependency>
 

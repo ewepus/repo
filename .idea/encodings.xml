@@ -2,14 +2,14 @@
 <project version="4">
   <component name="Encoding">
     <file url="file://$PROJECT_DIR$/audit-service/src/main/java" charset="UTF-8" />
-    <file url="file://$PROJECT_DIR$/books-api-contract/src/main/java" charset="UTF-8" />
-    <file url="file://$PROJECT_DIR$/books-events-contract/src/main/java" charset="UTF-8" />
-    <file url="file://$PROJECT_DIR$/books-events-contract/src/main/resources" charset="UTF-8" />
-    <file url="file://$PROJECT_DIR$/books-grpc-contract/src/main/java" charset="UTF-8" />
-    <file url="file://$PROJECT_DIR$/books-grpc-contract/src/main/resources" charset="UTF-8" />
     <file url="file://$PROJECT_DIR$/demo-rest/src/main/java" charset="UTF-8" />
     <file url="file://$PROJECT_DIR$/grpc-analytics-server/src/main/java" charset="UTF-8" />
     <file url="file://$PROJECT_DIR$/grpc-enrichment-client/src/main/java" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/hotels-api-contract/src/main/java" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/hotels-events-contract/src/main/java" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/hotels-events-contract/src/main/resources" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/hotels-grpc-contract/src/main/java" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/hotels-grpc-contract/src/main/resources" charset="UTF-8" />
     <file url="file://$PROJECT_DIR$/notification-service/src/main/java" charset="UTF-8" />
   </component>
 </project>

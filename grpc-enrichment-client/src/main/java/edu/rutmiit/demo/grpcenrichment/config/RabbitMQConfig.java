@@ -28,8 +28,8 @@ import tools.jackson.databind.json.JsonMapper;
 @Configuration
 public class RabbitMQConfig {
 
-    public static final String ENRICHMENT_QUEUE = "q.enrichment.book-created";
-    public static final String ENRICHMENT_DLQ = "q.enrichment.book-created.dlq";
+    public static final String ENRICHMENT_QUEUE = "q.enrichment.room-created";
+    public static final String ENRICHMENT_DLQ = "q.enrichment.room-created.dlq";
 
     // JSON-конвертер
 
@@ -114,7 +114,7 @@ public class RabbitMQConfig {
         return BindingBuilder
                 .bind(enrichmentQueue)
                 .to(eventsExchange)
-                .with(RoutingKeys.BOOK_CREATED); // только book.created
+                .with(RoutingKeys.ROOM_CREATED); // только book.created
     }
 
     @Bean

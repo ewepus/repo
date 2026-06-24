@@ -1,6 +1,6 @@
 package edu.rutmiit.demo.grpcanalytics.config;
 
-import edu.rutmiit.demo.grpcanalytics.service.BookAnalyticsServiceImpl;
+import edu.rutmiit.demo.grpcanalytics.service.RoomAnalyticsServiceImpl;
 import io.grpc.Server;
 import io.grpc.ServerBuilder;
 import org.slf4j.Logger;
@@ -50,13 +50,13 @@ public class GrpcServerLifecycle implements SmartLifecycle {
     public void start() {
         try {
             server = ServerBuilder.forPort(grpcPort)
-                    .addService(new BookAnalyticsServiceImpl())
+                    .addService(new RoomAnalyticsServiceImpl())
                     .build()
                     .start();
 
             running = true;
             log.info("gRPC-сервер запущен на порту {}", grpcPort);
-            log.info("Сервис: BookAnalytics.AnalyzeBook()");
+            log.info("Сервис: RoomAnalytics.AnalyzeRoom()");
 
         } catch (IOException e) {
             throw new RuntimeException("Не удалось запустить gRPC-сервер на порту " + grpcPort, e);
